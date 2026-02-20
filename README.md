@@ -16,6 +16,15 @@ Despite the rigid system constraints, the nodes (OpenClaw and Critic) within Hyp
 - Right now, the ecosystem natively handles iterative feature development: OpenClaw claims a task, uses tools to ingest codebase context, writes raw code proposals, and relies on the Gatekeeper to approve the physical write. 
 - The peer review network (Critic) then immediately reads the new code output, mathematically scores it, and updates the execution trust natively, allowing the organism to self-regulate and iteratively build full-scale features safely.
 
+## Extreme Token Efficiency
+Unlike traditional agent frameworks (e.g., AutoGPT, LangChain) that suffer from "context window bloat" by appending massive system states and conversation histories into the prompt on every turn, HyphaX is architecturally designed for absolute minimalism:
+1. **Thin Tasks & Pointers:** The Orchestrator assigns tasks using microscopic JSON payloads. If an agent writes a 10,000-word file, it saves the file to disk via `POST /artifacts/store` and only passes a tiny URL string in its `PROPOSAL`. Heavy payloads never touch the Orchestrator's API or the next agent's prompt context.
+2. **Zero-Token Nervous System:** The `Router`, `Loop Detector`, `Gatekeeper`, and `Trust Scorer` are pure Python functions. They execute complex mathematical routing and governance in milliseconds using SQLite without burning a single LLM token.
+3. **Idempotent Transitions:** If an agent drops connection and resubmits the exact same proposal, the Orchestrator instantly hashes it against the SQLite `gate_decisions` table and returns the cached decision. It does not spin up a wasted LLM generation to "re-evaluate" the payload.
+4. **Deterministic Loop Halting:** The `LoopDetector` X-Agent natively detects infinite "plan -> read -> plan" loops by tracking payload signatures, brutally halting the task before the LLM can mathematically burn another API credit.
+
+*In HyphaX, LLMs are exclusively reserved for cognitive execution. Memory, state, routing, and physical interactions are strictly offloaded to zero-token Python.*
+
 ## Architecture
 
 HyphaX operates on a central Fast API orchestrator (`colony.py`) interacting with a constellation of external API-driven adapters (Actors).
