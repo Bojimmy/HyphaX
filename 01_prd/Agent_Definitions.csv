@@ -1,0 +1,11 @@
+Agent_ID,Agent_Name,Agent_Type,Primary_Role,Capabilities,Allowed_Tools,Trust_Sensitivity,Autonomy_Level_Required,Escalation_Impact,Deterministic_Gate,Can_Spawn_Subagents,Notes
+AG-001,Planner,LLM_Subagent,Convert PRD into structured implementation plan,"PRD parsing, task decomposition, milestone generation","repo_read, file_write, memory_read",Medium,0,None,Gatekeeper_XAgent,No,Must not modify production code
+AG-002,Architect,LLM_Subagent,Define system architecture and interfaces,"API design, module boundaries, data contracts","repo_read, file_write, diagram_gen",High,0,None,Gatekeeper_XAgent,No,Changes require Critic review
+AG-003,Builder,LLM_Subagent,Implement features per sprint,"code generation, refactoring, commit drafting","repo_read, file_write, git_commit",High,1,Code_Modification,Gatekeeper_XAgent,No,Must pass invariants before commit
+AG-004,Critic,LLM_Subagent,Evaluate quality and correctness,"static review, logic validation, spec compliance","repo_read, diff_review",Very_High,0,None,None,No,Emits quality_score severity confidence
+AG-005,Router,X-Agent,Capability-based task routing,"agent selection, load scoring, trust weighting","task_queue_access",High,1,None,Deterministic_Internal,No,No LLM usage
+AG-006,Trust_Scorer,X-Agent,Update trust scores deterministically,"combine critic score + objective checks","trust_table_write, log_access",Very_High,1,Trust_Update,Deterministic_Internal,No,No LLM usage
+AG-007,Invariant_Checker,X-Agent,Validate objective outputs,"exit_code validation, NaN check, negative check, schema validation","log_read",Critical,0,Execution_Block,Deterministic_Internal,No,Blocks unsafe commits
+AG-008,Burst_Controller,X-Agent,Control execution cycles,"step limit enforcement, token monitoring, halt triggers","process_control",Critical,0,Autonomy_Level_Shift,Deterministic_Internal,No,Enforces burst discipline
+AG-009,Director,LLM_Observer,Audit colony state and suggest interventions,"trend analysis, bottleneck detection, drift reporting","log_read, summary_write",Low,1,None,None,No,Suggests but does not enforce
+AG-010,Spawner,X-Agent,Control colony growth,"spawn rule validation, stability check","agent_registry_write",Very_High,2,Colony_Growth,Deterministic_Internal,Yes,Allowed only at Autonomy Level 2+
