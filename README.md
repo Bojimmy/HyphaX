@@ -6,9 +6,15 @@ HyphaX is a strict, verifiable orchestration substrate built for autonomous agen
 ## Core Philosophy (The Mycorrhizal Doctrine)
 1. **Soil as Sovereign Ledger:** Agents do not hold authoritative state. Every intent, metric, event trace, and artifact is logged in `Soil` (a centralized SQLite relational ledger). If it's not in Soil, it didn't happen.
 2. **Thin Payloads & Abstraction:** Proposals and tasks pass references, not massive data blobs. Huge files are written to safe OS-level abstraction layers (like `/artifacts/store`), and only their Pointers transit the network.
-3. **Deterministic Reflexes:** LLMs propose; deterministic Python functions act. The Orchestrator's internal X-Agents (like the Gatekeeper and Loop Detector) are hard-coded strict safeguards. They do not hallucinate validation.
+3. **Deterministic Reflexes (High-Speed Governance):** LLMs propose; deterministic Python functions act. The Orchestrator's internal X-Agents (Gatekeeper, Router, Loop Detector) are hard-coded strict safeguards executing in **milliseconds**. They do not hallucinate, acting as the exact, near-instantaneous nervous system that governs the slower, "thinking" LLM workers.
 4. **Governed Agency (No Free Will Execution):** Agents express intents. The Gatekeeper explicitly evaluates physical constraints (Path rules, extension allowlists, active TTLs) before actions touch the real world.
 5. **Peer Review is Trust:** Executors write code. Critics review code. Trust scores are dynamically generated based on both mathematical invariants and AI peer review.
+
+## Autonomous Capabilities
+Despite the rigid system constraints, the nodes (OpenClaw and Critic) within HyphaX are fully capable of **functioning, coding, and autonomously continuing buildouts**. 
+- The constraints only dictate *where* they can act (e.g., inside `/sandbox`) and *how* they act (proposing vs executing), but place zero limits on their cognitive problem-solving depth. 
+- Right now, the ecosystem natively handles iterative feature development: OpenClaw claims a task, uses tools to ingest codebase context, writes raw code proposals, and relies on the Gatekeeper to approve the physical write. 
+- The peer review network (Critic) then immediately reads the new code output, mathematically scores it, and updates the execution trust natively, allowing the organism to self-regulate and iteratively build full-scale features safely.
 
 ## Architecture
 
