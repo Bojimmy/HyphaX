@@ -1,0 +1,73 @@
+# HyphaX Colony
+*A Governed A2A (Agent-to-Agent) Orchestration Organism*
+
+HyphaX is a strict, verifiable orchestration substrate built for autonomous agent networks. It acts as the central truth ledger and enforcement membrane that allows distinct AI agents (like OpenClaw or specialized logic agents) to collaborate safely without risk of infinite loops, memory bleed, or uncontrolled physical execution.
+
+## Core Philosophy (The Mycorrhizal Doctrine)
+1. **Soil as Sovereign Ledger:** Agents do not hold authoritative state. Every intent, metric, event trace, and artifact is logged in `Soil` (a centralized SQLite relational ledger). If it's not in Soil, it didn't happen.
+2. **Thin Payloads & Abstraction:** Proposals and tasks pass references, not massive data blobs. Huge files are written to safe OS-level abstraction layers (like `/artifacts/store`), and only their Pointers transit the network.
+3. **Deterministic Reflexes:** LLMs propose; deterministic Python functions act. The Orchestrator's internal X-Agents (like the Gatekeeper and Loop Detector) are hard-coded strict safeguards. They do not hallucinate validation.
+4. **Governed Agency (No Free Will Execution):** Agents express intents. The Gatekeeper explicitly evaluates physical constraints (Path rules, extension allowlists, active TTLs) before actions touch the real world.
+5. **Peer Review is Trust:** Executors write code. Critics review code. Trust scores are dynamically generated based on both mathematical invariants and AI peer review.
+
+## Architecture
+
+HyphaX operates on a central Fast API orchestrator (`colony.py`) interacting with a constellation of external API-driven adapters (Actors).
+
+### The Membrane (Colony Orchestrator)
+- **Soil Core:** The central SQLite database managing state, event logs, task queues, running budgets, and trust ledgers.
+- **X-Agents (System Guardrails):**
+  - `Router`: Assigns tasks to A2A workers based on capability matching and dynamic trust scoring.
+  - `Gatekeeper`: Validates irreversible proposals (e.g. `WRITE_FILE`) against strict physical bounds (`/sandbox/`), extension allowlists, size limits, and task TTLs.
+  - `SkillAuditor`: Scans incoming tools/skills for malicious logic before granting registry access.
+  - `LoopDetector`: Tracks execution frequency and halts cascading loop failures defensively.
+  - `TrustScorer`: Ingests peer reviews (`CRITIC_SCORE`) and invariant checks to automatically alter an agent's future routing probability.
+
+### The Network (A2A Adapters)
+Agents interact with the colony via a secured HTTP API (`X-Colony-Auth`). The core orchestration pattern requires that all execution (Tool use, File creation) is proxied.
+
+- **OpenClaw Executor:** A worker node that claims `RESEARCH` and `EXECUTE` tasks. It runs the Kimi 2.5 LLM against the Nvidia NIM API, uses MCP (Model Context Protocol) via a proxy to interact with the environment, and submits `PROPOSAL` schemas. Sessions die exactly when the task ends to guarantee zero memory bleed.
+- **Critic Agent:** An automated peer reviewer node. It claims `REVIEW` tasks emitted when artifacts are successfully generated, physically reads the artifact logic, scores it mathematically using LLMs, and feeds that score back to the TrustScorer natively.
+
+## Quickstart
+
+### Prerequisites
+- Python 3.10+
+- Environment variables configured in `.env` for AI inference:
+  ```env
+  NVIDIA_API_KEY=nvapi-...
+  KIMI_API_KEY=sk-...
+  COLONY_AUTH_TOKEN=mycorrhizal-secret-token
+  ```
+- Submodule (Optional): Ensure `cisco-ai-skill-scanner` is cloned or installed if enabling Skill Auditor capabilities.
+
+### Running the Ecosystem
+
+1. **Boot the Overseer Membrane (Terminal 1)**
+```bash
+# Starts the FastAPI orchestration core
+uvicorn colony:app --port 8000
+```
+
+2. **Boot the MCP Tool Sandbox (Terminal 2)**
+```bash
+# The physical sandbox execution boundary OpenClaw will use
+python3 06_mcp_servers/sandbox_mcp.py
+```
+
+3. **Spawn the Critic Node (Terminal 3)**
+```bash
+# Registers as Reviewer and listens for verification tasks
+python3 04_integration/critic_a2a_adapter.py
+```
+
+4. **Spawn the OpenClaw Executor (Terminal 4)**
+```bash
+# Emits the seed task, registers itself, and begins the Kimi 2.5 cognition loop
+python3 04_integration/openclaw_a2a_adapter.py
+```
+
+## Security & Edges
+- All endpoints natively require the `X-Colony-Auth` API key Header.
+- No direct database blob injection. All agent-created data must pipe through `POST /artifacts/store`.
+- Every single tool execution trace is streamed continuously to `POST /events/log` allowing for precise deterministic system replays.
